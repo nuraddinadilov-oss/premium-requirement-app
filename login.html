@@ -1,3 +1,4 @@
+<!-- Fayl: login.html -->
 <!doctype html>
 <html lang="az">
   <head>
@@ -9,147 +10,55 @@
     <link rel="stylesheet" href="css/login.css" />
   </head>
   <body class="login-page">
-    <div class="login-shell">
-      <section class="login-brand-panel" aria-label="Sistem haqqında">
-        <div class="ambient-orb orb-1"></div>
-        <div class="ambient-orb orb-2"></div>
-
-        <div class="brand-header">
-          <div class="brand-mark">
-            <span class="brand-dot"></span>
-            <span>PREMIUM REQ</span>
-          </div>
-          <span class="brand-tag">TCZ-F-008</span>
+    <main class="login-wrapper">
+      <section class="login-card" aria-label="Sistemə giriş">
+        <div class="login-brand">
+          <span class="brand-badge">PREMIUM REQ</span>
+          <h1>Sistemə giriş</h1>
+          <p>Davam etmək üçün ad soyad və şifrənizi daxil edin.</p>
         </div>
 
-        <div class="brand-copy">
-          <h1>Elektron Tələbnamə və Təchizat İdarəetmə Sistemi</h1>
-          <p>
-            Material tələblərinin rəsmiləşdirilməsi, razılaşdırma zənciri və
-            ümumi reyestr nəzarətini vahid rəqəmsal mühitdə aparın.
-          </p>
-        </div>
-
-        <div class="brand-highlights">
-          <div class="highlight-card">
-            <strong>Dinamik İmza Zənciri</strong>
-            <span
-              >Tələb edən əməkdaşa uyğun razılaşdırma və təsdiq şəxsləri
-              avtomatik təyin olunur.</span
-            >
-          </div>
-          <div class="highlight-card">
-            <strong>Sənəd Standartı</strong>
-            <span
-              >Tələbnamə nömrəsi, material cədvəli və icra müddəti vahid
-              formatda qeydə alınır.</span
-            >
-          </div>
-        </div>
-      </section>
-
-      <section class="login-form-panel">
-        <div class="form-card">
-          <div class="form-head">
-            <span class="eyebrow">Sistemə giriş</span>
-            <h2>Xoş gəlmisiniz</h2>
-            <p>Davam etmək üçün əməkdaş məlumatlarınızı daxil edin.</p>
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="input-group">
+            <label for="fullname">Ad Soyad</label>
+            <input
+              type="text"
+              id="fullname"
+              name="fullname"
+              placeholder="Məsələn: Nurəddin Ədilov"
+              autocomplete="name"
+              required
+            />
           </div>
 
-          <form id="loginForm" class="auth-form" novalidate>
-            <div class="field-group">
-              <label for="fullname">İstifadəçi adı və soyadı</label>
+          <div class="input-group">
+            <label for="password">Şifrə</label>
+            <div class="password-box">
               <input
-                type="text"
-                id="fullname"
-                placeholder="Məsələn: Elçin Abbasov"
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Şifrənizi daxil edin"
+                autocomplete="current-password"
                 required
               />
-            </div>
-
-            <div class="field-row">
-              <div class="field-group">
-                <label for="position">Vəzifə</label>
-                <input
-                  type="text"
-                  id="position"
-                  placeholder="Məsələn: Sahə Administratoru"
-                  required
-                />
-              </div>
-
-              <div class="field-group">
-                <label for="department">Departament</label>
-                <select id="department" required>
-                  <option value="" selected disabled>Seçin...</option>
-                  <option value="Əməliyyatlar və Sahə İdarəetməsi">
-                    Əməliyyatlar və Sahə İdarəetməsi
-                  </option>
-                  <option value="Anbar və Logistika">Anbar və Logistika</option>
-                  <option value="Təchizat və Satınalma">
-                    Təchizat və Satınalma
-                  </option>
-                  <option value="Maliyyə">Maliyyə</option>
-                  <option value="İnsan Resursları">İnsan Resursları</option>
-                  <option value="İnformasiya Texnologiyaları">
-                    İnformasiya Texnologiyaları
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="email">Korporativ e-poçt</label>
-              <input
-                type="email"
-                id="email"
-                placeholder="ad.soyad@premium.az"
-                required
-              />
-            </div>
-
-            <div class="field-group">
-              <label for="password">Şifrə</label>
-              <div class="password-wrap">
-                <input
-                  type="password"
-                  id="password"
-                  placeholder="••••••••"
-                  required
-                />
-                <button
-                  type="button"
-                  id="togglePassword"
-                  class="toggle-pass-btn"
-                >
-                  Göstər
-                </button>
-              </div>
-            </div>
-
-            <div id="loginError" class="error-banner" role="alert" hidden></div>
-
-            <button type="submit" class="submit-btn">
-              <span>Sistemə daxil ol</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
-
-          <div class="quick-fill">
-            <span>Sürətli test profilləri:</span>
-            <div class="demo-chips-row">
-              <button type="button" class="demo-chip" data-demo="requester">
-                Elçin Abbasov · Sahə Admin.
-              </button>
-              <button type="button" class="demo-chip" data-demo="warehouse">
-                Nurəddin Ədilov · Anbar müdiri
+              <button type="button" id="togglePassword" class="toggle-pass-btn">
+                Göstər
               </button>
             </div>
           </div>
-        </div>
-      </section>
-    </div>
 
+          <div id="loginError" class="login-error" role="alert" hidden></div>
+
+          <button type="submit" class="login-submit-btn">
+            <span>Daxil ol</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <script src="js/storage/requests-api.js"></script>
     <script src="js/auth.js"></script>
   </body>
 </html>

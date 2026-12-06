@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>İstifadəçi İdarəetməsi</title>
+    <link rel="stylesheet" href="../css/users.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="top-bar">
+        <h1>İstifadəçilər — Yaratma və Redaktə</h1>
+        <div class="nav-links">
+          <a href="../index.html">Ana səhifə</a>
+          <a href="../login.html">Giriş</a>
+        </div>
+      </div>
+
+      <div id="userAlert" class="alert"></div>
+
+      <form id="userForm">
+        <input type="hidden" id="editUserId" />
+        <div class="grid">
+          <input
+            type="text"
+            id="fullnameInput"
+            placeholder="Ad Soyad *"
+            required
+          />
+          <input
+            type="text"
+            id="positionInput"
+            placeholder="Vəzifə (məs: Anbar müdiri)"
+          />
+          <input
+            type="text"
+            id="departmentInput"
+            placeholder="Şöbə / Departament"
+          />
+          <input type="email" id="emailInput" placeholder="E-poçt" />
+          <input
+            type="text"
+            id="roleKeyInput"
+            placeholder="Rol açarı (opsional)"
+          />
+          <select id="statusSelect">
+            <option value="true">Aktiv</option>
+            <option value="false">Passiv</option>
+          </select>
+        </div>
+        <div class="actions-bar">
+          <button type="submit" id="saveUserBtn">İstifadəçi Yarat</button>
+          <button
+            type="button"
+            id="cancelEditBtn"
+            class="secondary"
+            style="display: none"
+          >
+            Redaktəni Ləğv Et
+          </button>
+        </div>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Ad Soyad</th>
+            <th>Vəzifə</th>
+            <th>Şöbə</th>
+            <th>E-poçt</th>
+            <th>Status</th>
+            <th>Əməliyyatlar</th>
+          </tr>
+        </thead>
+        <tbody id="usersTbody"></tbody>
+      </table>
+    </div>
+
+    <script src="../js/storage/requests-api.js"></script>
+    <script src="../js/pages/users.js"></script>
+  </body>
+</html>

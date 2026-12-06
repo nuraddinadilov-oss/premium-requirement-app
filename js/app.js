@@ -1,141 +1,206 @@
-const REQUESTS_STORAGE_KEY = "premium_req_items";
+// Fayl: js/app.js
+(() => {
+  const currentUser =
+    window.AuthService &&
+    typeof window.AuthService.getCurrentUser === "function"
+      ? window.AuthService.getCurrentUser()
+      : null;
 
-const PAGE_CONFIG = {
-  "create-request": {
-    title: "Tələb yarat",
-    subtitle: "Yeni daxili tələb formunu doldurun və sistemə göndərin",
-    html: "pages/create-request.html",
-    script: "js/pages/create-request.js",
-  },
-  "my-requests": {
-    title: "Tələblərim",
-    subtitle: "Sizin tərəfinizdən yaradılmış tələblər və onların cari statusu",
-    html: "pages/my-requests.html",
-    script: "js/pages/my-requests.js",
-  },
-  "all-requests": {
-    title: "Bütün tələblər",
-    subtitle: "Bütün departamentlər üzrə qeydə alınmış ümumi tələb reyestri",
-    html: "pages/all-requests.html",
-    script: "js/pages/all-requests.js",
-  },
-};
+  if (!currentUser && !window.location.pathname.endsWith("login.html")) {
+    window.location.href = "login.html";
+    return;
+  }
 
-const AppStore = {
-  getRequests() {
-    try {
-      const raw = localStorage.getItem(REQUESTS_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
+  const mainContent = document.getElementById("mainContent");
+  const topbarTitle = document.getElementById("topbarTitle");
+  const topbarSubtitle = document.getElementById("topbarSubtitle");
+  const currentDateBadge = document.getElementById("currentDateBadge");
+  const navItems = [...document.querySelectorAll(".nav-item[data-page]")];
+
+  const sidebar = document.getElementById("sidebar");
+  const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  const PAGE_META = {
+    "create-request": {
+      title: "Tələb yarat",
+      subtitle: "Yeni daxili tələb formunu doldurun və göndərin",
+      htmlPath: "pages/create-request.html",
+    },
+    "my-requests": {
+      title: "Tələblərim",
+      subtitle: "Yaratdığınız tələblərin statusu və təsdiq mərhələləri",
+      htmlPath: "pages/my-requests.html",
+    },
+    "all-requests": {
+      title: "Bütün tələblər",
+      subtitle: "Sistemdəki bütün tələblər və təsdiq axını",
+      htmlPath: "pages/all-requests.html",
+    },
+    users: {
+      title: "İstifadəçilər",
+      subtitle: "İstifadəçi yaratma, redaktə, aktiv/passiv status və silmə",
+      htmlPath: "pages/users.html",
+    },
+  };
+
+  if (currentUser) {
+    const fullnameEl = document.getElementById("sidebarFullname");
+    const positionEl = document.getElementById("sidebarPosition");
+    const deptEl = document.getElementById("sidebarDepartment");
+    const avatarEl = document.getElementById("sidebarAvatar");
+
+    if (fullnameEl)
+      fullnameEl.textContent = currentUser.fullname || "İstifadəçi";
+    if (positionEl) positionEl.textContent = currentUser.position || "";
+    if (deptEl) deptEl.textContent = currentUser.department || "";
+    if (avatarEl && currentUser.fullname) {
+      const parts = String(currentUser.fullname).trim().split(/\s+/);
+      avatarEl.textContent = parts
+        .slice(0, 2)
+        .map((p) => p[0] || "")
+        .join("")
+        .toUpperCase();
     }
-  },
+  }
 
-  saveRequests(items) {
-    localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent("requests:updated"));
-  },
-};
-
-document.addEventListener("DOMContentLoaded", () => {
-  const currentUser = AuthService.requireAuth();
-  if (!currentUser) return;
-
-  // 1. Sidebar yuxarı hissəyə istifadəçi məlumatlarını yazırıq
-  document.getElementById("sidebarAvatar").textContent =
-    currentUser.initials || AuthService.getInitials(currentUser.fullname);
-  document.getElementById("sidebarFullname").textContent = currentUser.fullname;
-  document.getElementById("sidebarPosition").textContent = currentUser.position;
-  document.getElementById("sidebarDepartment").textContent =
-    currentUser.department;
-
-  // 2. Tarix nişanını yeniləyirik
-  const dateBadge = document.getElementById("currentDateBadge");
-  if (dateBadge) {
-    dateBadge.textContent = new Intl.DateTimeFormat("az-AZ", {
+  if (currentDateBadge) {
+    currentDateBadge.textContent = new Intl.DateTimeFormat("az-AZ", {
       day: "2-digit",
-      month: "long",
+      month: "2-digit",
       year: "numeric",
     }).format(new Date());
   }
 
-  // 3. Menyulardakı sayğacları yeniləyirik
-  const updateBadges = () => {
-    const all = AppStore.getRequests();
-    const mine = all.filter((req) => req.createdByEmail === currentUser.email);
-    document.getElementById("myRequestsCount").textContent = mine.length;
-    document.getElementById("allRequestsCount").textContent = all.length;
+  const updateBadges = (items = []) => {
+    const allCountEl = document.getElementById("allRequestsCount");
+    const myCountEl = document.getElementById("myRequestsCount");
+
+    if (allCountEl) {
+      allCountEl.textContent = String(items.length);
+    }
+
+    if (myCountEl && currentUser) {
+      const myEmail = String(currentUser.email || "")
+        .trim()
+        .toLowerCase();
+      const myName = String(currentUser.fullname || "")
+        .trim()
+        .toLowerCase();
+      const mine = items.filter((item) => {
+        const itemEmail = String(item.createdByEmail || "")
+          .trim()
+          .toLowerCase();
+        const itemName = String(item.createdByName || "")
+          .trim()
+          .toLowerCase();
+        return (
+          (myEmail && itemEmail === myEmail) || (myName && itemName === myName)
+        );
+      });
+      myCountEl.textContent = String(mine.length);
+    }
   };
-  updateBadges();
-  window.addEventListener("requests:updated", updateBadges);
 
-  // 4. Dinamik səhifə yükləyici
-  const mainContent = document.getElementById("mainContent");
-  const topbarTitle = document.getElementById("topbarTitle");
-  const topbarSubtitle = document.getElementById("topbarSubtitle");
-  const navItems = document.querySelectorAll(".nav-item[data-page]");
-  let activePageScript = null;
+  const refreshCounts = async () => {
+    let items =
+      window.AppStore && typeof window.AppStore.getRequests === "function"
+        ? window.AppStore.getRequests()
+        : [];
+    updateBadges(items);
 
-  const loadPage = async (pageKey) => {
-    const config = PAGE_CONFIG[pageKey] || PAGE_CONFIG["create-request"];
+    if (
+      window.RequestsApi &&
+      typeof window.RequestsApi.fetchRequests === "function"
+    ) {
+      try {
+        const apiItems = await window.RequestsApi.fetchRequests();
+        items = apiItems;
+        if (window.RequestsApi.syncLocalCache) {
+          window.RequestsApi.syncLocalCache(items);
+        }
+        updateBadges(items);
+      } catch (_err) {
+        // Lokal keş saxlanılır
+      }
+    }
+  };
 
+  const setActiveNav = (pageKey) => {
     navItems.forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.page === pageKey);
     });
+  };
 
-    topbarTitle.textContent = config.title;
-    topbarSubtitle.textContent = config.subtitle;
+  const closeSidebar = () => {
+    sidebar?.classList.remove("open");
+    sidebarBackdrop?.classList.remove("show");
+  };
+
+  const runPageInitializer = (pageKey) => {
+    if (pageKey === "users" && typeof window.initUsersPage === "function") {
+      window.initUsersPage();
+    } else if (
+      pageKey === "my-requests" &&
+      typeof window.initMyRequestsPage === "function"
+    ) {
+      window.initMyRequestsPage();
+    } else if (
+      pageKey === "all-requests" &&
+      typeof window.initAllRequestsPage === "function"
+    ) {
+      window.initAllRequestsPage();
+    } else if (
+      pageKey === "create-request" &&
+      typeof window.initCreateRequestPage === "function"
+    ) {
+      window.initCreateRequestPage();
+    }
+  };
+
+  const loadPage = async (pageKey) => {
+    const meta = PAGE_META[pageKey] || PAGE_META["create-request"];
+    if (!mainContent) return;
+
+    setActiveNav(pageKey);
+    if (topbarTitle) topbarTitle.textContent = meta.title;
+    if (topbarSubtitle) topbarSubtitle.textContent = meta.subtitle;
+    closeSidebar();
 
     try {
-      const response = await fetch(config.html);
-      if (!response.ok) throw new Error("Səhifə tapılmadı");
-      const markup = await response.text();
-      mainContent.innerHTML = markup;
-
-      // Köhnə səhifə skriptini təmizləyib yenisini yükləyirik
-      if (activePageScript) {
-        activePageScript.remove();
+      const res = await fetch(meta.htmlPath, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`Səhifə yüklənmədi (${res.status}): ${meta.htmlPath}`);
       }
-      const script = document.createElement("script");
-      script.src = `${config.script}?v=${Date.now()}`;
-      document.body.appendChild(script);
-      activePageScript = script;
+      const html = await res.text();
+      mainContent.innerHTML = html;
+      runPageInitializer(pageKey);
     } catch (err) {
-      mainContent.innerHTML = `
-                <div style="padding: 28px; background: #fff; border-radius: 16px; border: 1px solid #e2e8f0;">
-                    <h3 style="margin-bottom: 6px;">Bölmə hələ hazırlanır</h3>
-                    <p style="color: #64748b;"><code>${config.html}</code> faylı yaradıldıqdan sonra burada görünəcək.</p>
-                </div>
-            `;
+      mainContent.innerHTML = `<div class="doc-alert error">${err.message}</div>`;
     }
   };
 
   navItems.forEach((btn) => {
     btn.addEventListener("click", () => {
       loadPage(btn.dataset.page);
-      closeMobileSidebar();
     });
   });
 
-  // 5. Mobil sidebar aç/bağla və Çıxış
-  const sidebar = document.getElementById("sidebar");
-  const backdrop = document.getElementById("sidebarBackdrop");
-  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-  const logoutBtn = document.getElementById("logoutBtn");
-
-  const closeMobileSidebar = () => {
-    sidebar.classList.remove("open");
-    backdrop.classList.remove("visible");
-  };
-
   mobileMenuBtn?.addEventListener("click", () => {
-    sidebar.classList.add("open");
-    backdrop.classList.add("visible");
+    sidebar?.classList.toggle("open");
+    sidebarBackdrop?.classList.toggle("show");
   });
 
-  backdrop?.addEventListener("click", closeMobileSidebar);
-  logoutBtn?.addEventListener("click", () => AuthService.logout());
+  sidebarBackdrop?.addEventListener("click", closeSidebar);
 
-  // İlkin açılışda "Tələb yarat" səhifəsini yükləyirik
+  logoutBtn?.addEventListener("click", () => {
+    if (window.AuthService && typeof window.AuthService.logout === "function") {
+      window.AuthService.logout();
+    }
+    window.location.href = "login.html";
+  });
+
+  refreshCounts();
   loadPage("create-request");
-});
+})();
