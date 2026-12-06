@@ -4,6 +4,7 @@ require("dotenv").config();
 
 const { pool } = require("./db");
 const requestsRouter = require("./routes/requests");
+const usersRouter = require("./routes/users");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -22,6 +23,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/requests", requestsRouter);
+app.use("/api/users", usersRouter);
 
 app.use((err, _req, res, _next) => {
   console.error("Server xətası:", err);

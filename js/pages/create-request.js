@@ -94,6 +94,7 @@
   let searchQuery = "";
   let comments = [];
   let attachedImages = [];
+  let isSubmitting = false;
 
   const initialItems = AppStore.getRequests();
   reqNumEl.textContent = getNextReqNumber(initialItems);
@@ -546,12 +547,14 @@
     showAlert("error", "Tələbnamə ləğv edildi və forma sıfırlandı.");
   });
 
-  const saveRequest = (mode) => {
+  const saveRequest = async (mode) => {
+    if (isSubmitting) return;
     alertBox.hidden = true;
 
     const pendingCommentText = newCommentInput.value.trim();
+    const requestComments = [...comments];
     if (pendingCommentText) {
-      comments.push({
+      requestComments.push({
         id: `cmt_${Date.now()}`,
         authorName: user.fullname,
         authorPosition: user.position,
@@ -560,8 +563,6 @@
         createdAt: new Date().toISOString(),
         text: pendingCommentText,
       });
-      newCommentInput.value = "";
-      renderComments();
     }
 
     const materials = materialRows
@@ -587,6 +588,17 @@
       return;
     }
 
+    if (
+      !window.RequestsApi ||
+      typeof window.RequestsApi.createRequest !== "function"
+    ) {
+      showAlert(
+        "error",
+        "RequestsApi yüklənməyib. js/storage/requests-api.js faylının HTML-də əlavə edildiyini yoxlayın.",
+      );
+      return;
+    }
+
     const currentItems = AppStore.getRequests();
     const reqNumber = getNextReqNumber(currentItems);
     const isUrgent = urgentCheckbox.checked;
@@ -594,13 +606,14 @@
       ? null
       : Number(executionDaysInput.value) || 7;
     const reqDate = dateInput.value || todayIso;
+    const workflowStarted = mode === "send";
 
     const summaryTitle =
       materials.length === 1
         ? `${materials[0].name} (${materials[0].qty} ${materials[0].unit})`
         : `${materials[0].name} və digər ${materials.length - 1} material`;
 
-    const newRequest = {
+    const payload = {
       id: `req_${Date.now()}`,
       code: reqNumber,
       title: summaryTitle,
@@ -618,9 +631,11 @@
         )
         .join("\n"),
       materials,
-      comments: [...comments],
+      comments: requestComments,
       images: [...attachedImages],
-      status: mode === "send" ? "Göndərilib" : "Yaradılıb",
+      status: workflowStarted ? "Gözləmədə" : "Yaradılıb",
+      workflowStarted,
+      currentStepIndex: workflowStarted ? 1 : 0,
       createdByName: user.fullname,
       createdByPosition: user.position,
       createdByDepartment: user.department,
@@ -628,13 +643,36 @@
       createdAt: new Date().toISOString(),
     };
 
-    const updatedItems = [newRequest, ...currentItems];
-    AppStore.saveRequests(updatedItems);
-    reqNumEl.textContent = getNextReqNumber(updatedItems);
+    try {
+      isSubmitting = true;
+      createRequestBtn.disabled = true;
 
-    resetForm();
-    const actionLabel = mode === "send" ? "göndərildi" : "yaradıldı";
-    showAlert("success", `№ ${reqNumber} tələb uğurla ${actionLabel}.`);
+      const createdItem = await window.RequestsApi.createRequest(payload);
+      const savedItem = createdItem || payload;
+
+      const updatedItems = [
+        savedItem,
+        ...currentItems.filter((item) => item.id !== savedItem.id),
+      ];
+      AppStore.saveRequests(updatedItems);
+      reqNumEl.textContent = getNextReqNumber(updatedItems);
+
+      resetForm();
+      const actionLabel = workflowStarted ? "göndərildi" : "yaradıldı";
+      showAlert(
+        "success",
+        `№ ${savedItem.code || reqNumber} tələb uğurla bazaya yazıldı və ${actionLabel}.`,
+      );
+    } catch (err) {
+      console.error("Tələb bazaya yazılarkən xəta:", err);
+      showAlert(
+        "error",
+        err?.message || "Tələb SQL bazasına yazılarkən xəta baş verdi.",
+      );
+    } finally {
+      isSubmitting = false;
+      createRequestBtn.disabled = false;
+    }
   };
 
   createRequestBtn.addEventListener("click", () => saveRequest("create"));
