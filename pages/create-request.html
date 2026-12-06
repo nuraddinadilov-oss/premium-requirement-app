@@ -1,0 +1,227 @@
+<section class="req-doc-builder">
+  <form id="requisitionForm" class="doc-sheet" novalidate>
+    <!-- Üst Sənəd Başlığı və Forma Rekvizitləri -->
+    <div class="doc-top-meta">
+      <div class="doc-brand-block">
+        <span class="doc-company">PREMIUM</span>
+        <span class="doc-form-code"
+          >Sənəd №: TCZ-F-008 · Hazırlanma: 18.02.2022 · Təftiş №: 04
+          (07.01.2024)</span
+        >
+      </div>
+
+      <div class="doc-badges">
+        <div class="doc-utility-btns">
+          <button
+            type="button"
+            id="exportDocBtn"
+            class="btn-doc-utility"
+            title="CSV kimi yüklə"
+          >
+            Export
+          </button>
+          <button
+            type="button"
+            id="printDocBtn"
+            class="btn-doc-utility"
+            title="Tələbnaməni çap et"
+          >
+            Print
+          </button>
+        </div>
+
+        <div class="doc-meta-chip">
+          <span>Tələb nömrəsi</span>
+          <strong id="docReqNumber">1</strong>
+        </div>
+        <div class="doc-meta-chip">
+          <label for="docReqDate">Tələbnamə tarixi</label>
+          <input
+            type="date"
+            id="docReqDate"
+            class="inline-date-input"
+            required
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Sənəd Başlığı -->
+    <div class="doc-title-banner">
+      <h2>TƏLƏBNAMƏ</h2>
+      <p>Material və təchizat tələblərinin rəsmiləşdirilməsi</p>
+    </div>
+
+    <!-- Tələb Edən və İcra Müddəti + Təcili Switch -->
+    <div class="doc-context-grid">
+      <div class="context-box">
+        <span class="context-label">Tələb edən</span>
+        <div class="requester-preview">
+          <strong id="requesterRoleText">Vəzifə</strong>
+          <span>—</span>
+          <span id="requesterNameText">İstifadəçi Adı</span>
+        </div>
+        <small id="requesterDeptText" class="context-sub">Departament</small>
+      </div>
+
+      <div class="context-box">
+        <div class="execution-header-row">
+          <label for="executionDays" class="context-label">İcra müddəti</label>
+
+          <label class="urgent-switch" for="urgentSwitchCheckbox">
+            <input type="checkbox" id="urgentSwitchCheckbox" />
+            <span class="switch-slider" aria-hidden="true"></span>
+            <span class="switch-label-text">Təcili</span>
+          </label>
+        </div>
+
+        <div class="execution-control">
+          <input
+            type="number"
+            id="executionDays"
+            min="1"
+            max="365"
+            value="7"
+            class="days-input"
+          />
+          <span class="days-unit" id="executionUnitText">gün</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tələb Olunan Materialların Cədvəli -->
+    <div class="doc-table-section">
+      <div class="doc-section-head table-toolbar">
+        <h3>Tələb olunan materialın adı və miqdarı</h3>
+
+        <div class="table-toolbar-right">
+          <input
+            type="search"
+            id="tableSearchInput"
+            class="table-search-input"
+            placeholder="Bütün sütunlar üzrə axtar..."
+            aria-label="Cədvəl sütunları üzrə axtarış"
+          />
+          <button type="button" id="addMaterialRowBtn" class="btn-add-row">
+            + Sətir əlavə et
+          </button>
+        </div>
+      </div>
+
+      <div class="doc-table-wrap">
+        <table class="doc-items-table">
+          <thead>
+            <tr>
+              <th class="col-ss">
+                <button type="button" class="sort-th-btn" data-sort="ss">
+                  S/S <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th class="col-name">
+                <button type="button" class="sort-th-btn" data-sort="name">
+                  Tələb olunan materialın adı
+                  <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th class="col-unit">
+                <button type="button" class="sort-th-btn" data-sort="unit">
+                  Vahid <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th class="col-qty">
+                <button type="button" class="sort-th-btn" data-sort="qty">
+                  Miqdar <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th class="col-stock">
+                <button type="button" class="sort-th-btn" data-sort="stock">
+                  Anbar qalığı <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th class="col-note">
+                <button type="button" class="sort-th-btn" data-sort="note">
+                  Qeyd <span class="sort-indicator">↕</span>
+                </button>
+              </th>
+              <th class="col-act" aria-label="Sətiri sil"></th>
+            </tr>
+          </thead>
+          <tbody id="materialRowsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Şərh (Comment) Paneli -->
+    <div class="doc-comments-section">
+      <div class="doc-section-head">
+        <h3>Şərhlər</h3>
+        <span class="section-counter" id="commentsCountText">0 şərh</span>
+      </div>
+
+      <div class="comments-panel">
+        <div id="savedCommentsList" class="saved-comments-list"></div>
+
+        <div class="comment-composer">
+          <textarea
+            id="newCommentInput"
+            class="comment-textarea"
+            rows="2"
+            placeholder="Yeni şərh yazın..."
+          ></textarea>
+          <button type="button" id="addCommentBtn" class="btn-add-comment">
+            Əlavə et
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Şəkil Əlavə Etmə Bloku (Maksimum 3 ədəd) -->
+    <div class="doc-attachments-section">
+      <div class="doc-section-head">
+        <h3>Şəkil əlavə et</h3>
+        <span class="section-counter" id="imagesCountText">0 / 3 şəkil</span>
+      </div>
+
+      <div class="attachments-box">
+        <label
+          for="requestImagesInput"
+          class="upload-dropzone"
+          id="imageUploadLabel"
+        >
+          <span class="upload-title">Şəkil seçin və ya buraya buraxın</span>
+          <span class="upload-sub">PNG, JPG, WEBP · Maksimum 3 ədəd şəkil</span>
+          <input
+            type="file"
+            id="requestImagesInput"
+            accept="image/*"
+            multiple
+            hidden
+          />
+        </label>
+
+        <div id="imagePreviewsGrid" class="image-previews-grid"></div>
+      </div>
+    </div>
+
+    <div id="reqFormAlert" class="doc-alert" hidden></div>
+
+    <!-- Alt Düymələr -->
+    <div class="doc-actions">
+      <button type="button" id="clearDocBtn" class="btn-doc-secondary">
+        Formu sıfırla
+      </button>
+      <div class="primary-actions-group">
+        <button type="button" id="createRequestBtn" class="btn-doc-create">
+          Tələbi yaradın
+        </button>
+        <button type="button" id="cancelRequestBtn" class="btn-doc-cancel">
+          Ləğv et
+        </button>
+        <button type="submit" id="sendRequestBtn" class="btn-doc-primary">
+          Göndər
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<script src="js/approvals/approval-workflow.js"></script>

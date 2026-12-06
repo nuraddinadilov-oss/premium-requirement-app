@@ -1,0 +1,96 @@
+<section class="my-req-page">
+  <!-- Xülasə statistika zolağı -->
+  <div class="mini-stats-grid">
+    <div class="mini-stat-card">
+      <span class="mini-stat-label">Cəmi tələblərim</span>
+      <strong class="mini-stat-value" id="myStatTotal">0</strong>
+    </div>
+    <div class="mini-stat-card">
+      <span class="mini-stat-label">Gözləmədə</span>
+      <strong class="mini-stat-value pending" id="myStatPending">0</strong>
+    </div>
+    <div class="mini-stat-card">
+      <span class="mini-stat-label">Təsdiqlənmiş</span>
+      <strong class="mini-stat-value approved" id="myStatApproved">0</strong>
+    </div>
+    <div class="mini-stat-card">
+      <span class="mini-stat-label">İmtina edilmiş</span>
+      <strong class="mini-stat-value rejected" id="myStatRejected">0</strong>
+    </div>
+  </div>
+
+  <!-- Axtarış və status filtri -->
+  <div class="panel-card toolbar-card">
+    <div class="search-box">
+      <input
+        type="search"
+        id="myReqSearch"
+        placeholder="Kod, başlıq və ya kateqoriya üzrə axtar..."
+        aria-label="Tələblərimdə axtarış"
+      />
+    </div>
+
+    <div
+      class="filter-tabs"
+      id="myStatusFilters"
+      role="tablist"
+      aria-label="Status filtri"
+    >
+      <button type="button" class="filter-chip active" data-status="ALL">
+        Hamısı
+      </button>
+      <button type="button" class="filter-chip" data-status="Gözləmədə">
+        Gözləmədə
+      </button>
+      <button type="button" class="filter-chip" data-status="Təsdiqlənmiş">
+        Təsdiqlənmiş
+      </button>
+      <button type="button" class="filter-chip" data-status="İmtina edilmiş">
+        İmtina edilmiş
+      </button>
+    </div>
+  </div>
+
+  <!-- İstifadəçinin tələb kartları / siyahısı -->
+  <div id="myRequestsList" class="requests-grid"></div>
+
+  <!-- Boş vəziyyət şablonu -->
+  <div id="myRequestsEmpty" class="empty-state-card" hidden>
+    <h3>Hələ tələb yaradılmayıb</h3>
+    <p>
+      Seçilmiş filtrə uyğun və ya sizin adınıza qeydə alınmış tələb tapılmadı.
+    </p>
+  </div>
+</section>
+
+<!-- Detallı baxış modalı -->
+<div class="modal-backdrop" id="reqDetailModal" hidden>
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalReqTitle"
+  >
+    <div class="modal-head">
+      <div>
+        <span class="req-code-badge" id="modalReqCode">REQ-0001</span>
+        <h3 id="modalReqTitle">Tələb başlığı</h3>
+      </div>
+      <button
+        type="button"
+        class="modal-close-btn"
+        id="closeModalBtn"
+        aria-label="Bağla"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="modal-body" id="modalReqBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn-ghost" id="closeModalFooterBtn">
+        Bağla
+      </button>
+    </div>
+  </div>
+</div>
+<script src="js/approvals/approval-workflow.js"></script>

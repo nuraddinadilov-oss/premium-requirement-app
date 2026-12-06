@@ -1,0 +1,68 @@
+<section class="all-req-page">
+  <!-- Ümumi icmal və filtrlər -->
+  <div class="all-toolbar-card">
+    <div class="all-search-wrap">
+      <input
+        type="search"
+        id="allReqSearch"
+        placeholder="Kod, başlıq, əməkdaş və ya departament üzrə axtar..."
+        aria-label="Bütün tələblərdə axtarış"
+      />
+    </div>
+
+    <div class="all-filters-group">
+      <select
+        id="allDeptFilter"
+        class="filter-select"
+        aria-label="Departament üzrə filtr"
+      >
+        <option value="ALL">Bütün departamentlər</option>
+        <option value="Anbar və Logistika">Anbar və Logistika</option>
+        <option value="Satınalma">Satınalma</option>
+        <option value="Maliyyə">Maliyyə</option>
+        <option value="İnsan Resursları">İnsan Resursları</option>
+        <option value="İnformasiya Texnologiyaları">
+          İnformasiya Texnologiyaları
+        </option>
+        <option value="Əməliyyatlar">Əməliyyatlar</option>
+      </select>
+
+      <select
+        id="allStatusFilter"
+        class="filter-select"
+        aria-label="Status üzrə filtr"
+      >
+        <option value="ALL">Bütün statuslar</option>
+        <option value="Gözləmədə">Gözləmədə</option>
+        <option value="Təsdiqlənmiş">Təsdiqlənmiş</option>
+        <option value="İmtina edilmiş">İmtina edilmiş</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Ümumi tələblər cədvəli -->
+  <div class="table-surface">
+    <div class="table-responsive">
+      <table class="requests-table" id="allRequestsTable">
+        <thead>
+          <tr>
+            <th>Kod</th>
+            <th>Tələbin başlığı</th>
+            <th>Yaradan şəxs</th>
+            <th>Departament</th>
+            <th>Kateqoriya</th>
+            <th>Prioritet</th>
+            <th>Status</th>
+            <th>Tarix</th>
+          </tr>
+        </thead>
+        <tbody id="allRequestsTbody"></tbody>
+      </table>
+    </div>
+
+    <div id="allRequestsEmpty" class="table-empty-state" hidden>
+      <h3>Uyğun tələb tapılmadı</h3>
+      <p>Seçilmiş axtarış və ya filtr parametrlərinə uyğun qeyd yoxdur.</p>
+    </div>
+  </div>
+</section>
