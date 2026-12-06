@@ -1,4 +1,7 @@
 (() => {
+  const DEFAULT_RENDER_API_BASE_URL =
+    "https://premium-requirement-app.onrender.com/api";
+
   const getApiBaseUrl = () => {
     if (window.APP_API_BASE_URL) {
       return String(window.APP_API_BASE_URL).replace(/\/+$/, "");
@@ -7,14 +10,7 @@
     if (saved) {
       return String(saved).replace(/\/+$/, "");
     }
-    const isLocalFile = window.location.protocol === "file:";
-    const isLocalHost =
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1";
-    if (isLocalFile || (isLocalHost && window.location.port !== "3000")) {
-      return "http://localhost:3000/api";
-    }
-    return "/api";
+    return DEFAULT_RENDER_API_BASE_URL;
   };
 
   async function requestJson(path, options = {}) {
